@@ -1,0 +1,11 @@
+{
+  "name": "planer-buskingowy-ma3",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Generator warstwy buskingowej dla grandMA3. Statyczny HTML/CSS/JS, zero zależności.",
+  "scripts": {
+    "test": "node tests/run.js",
+    "serve": "python3 -m http.server 8000"
+  }
+}
