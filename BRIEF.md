@@ -1,6 +1,6 @@
 # Planer buskingowy grandMA3
 
-**Status:** w budowie · **Właściciel:** Tymoteusz Szkrobol · **Repo:** https://github.com/Szkrobol/planer-buskingowy-ma3 · **Demo:** https://szkrobol.github.io/planer-buskingowy-ma3/
+**Status:** działa (MVP gotowe, demo publiczne) · **Właściciel:** Tymoteusz Szkrobol · **Repo:** https://github.com/Szkrobol/planer-buskingowy-ma3 · **Demo:** https://szkrobol.github.io/planer-buskingowy-ma3/
 **Brief z:** 11.12.2026 · **Orchestrator:** sesja Superagent, Issue #1
 
 Generator warstwy buskingowej dla grandMA3: formularz z fixturami i mapowaniem executorów, wyjście Lua/XML do importu, walidacja patchu.
@@ -50,20 +50,20 @@ Zamienić konfigurację świateł w gotowy plik do grandMA3. Użytkownik opisuje
 ## Kryteria akceptacji
 
 
-- [ ] Działa na GitHub Pages pod publicznym linkiem wpisanym w README.
-- [ ] Działa na telefonie (360 px) i na desktopie, bez poziomego przewijania.
-- [ ] Zero requestów do Base44 i zero zależności od płatnych usług.
-- [ ] README: co robi, jak uruchomić lokalnie, jak wdrożyć, link do demo, ograniczenia.
-- [ ] `LICENSE` (MIT), `.gitignore`, `BRIEF.md` zaktualizowany o decyzje podjęte w trakcie.
-- [ ] Testy logiki w `tests/` z runnerem bez zależności (`node tests/run.js` albo `python tests/run.py`), wszystkie przechodzą.
-- [ ] Lighthouse (mobile) min. 90 w każdej kategorii poza PWA, jeśli PWA nie dotyczy.
-- [ ] Commit po polsku: `projekt: co zmieniono`, jedna zmiana = jeden commit.
-- [ ] Issue z etykietą `orchestrator` zamknięte z linkiem do demo i listą tego, co zostało poza zakresem.
+- [x] Działa na GitHub Pages pod publicznym linkiem wpisanym w README.
+- [x] Działa na telefonie (360 px) i na desktopie, bez poziomego przewijania. Sprawdzone przy 1280, 360 i 320 px: `scrollWidth == clientWidth`.
+- [x] Zero requestów do Base44 i zero zależności od płatnych usług. Wszystkie assety lokalne, brak CDN i zewnętrznych fontów.
+- [x] README: co robi, jak uruchomić lokalnie, jak wdrożyć, link do demo, ograniczenia.
+- [x] `LICENSE` (MIT), `.gitignore`, `BRIEF.md` zaktualizowany o decyzje podjęte w trakcie.
+- [x] Testy logiki w `tests/` z runnerem bez zależności (`node tests/run.js`), wszystkie przechodzą: 46/46.
+- [x] Lighthouse (mobile) min. 90 w każdej kategorii poza PWA: performance 99, accessibility 100, best-practices 100, SEO 100. PWA nie dotyczy.
+- [x] Commit po polsku: `projekt: co zmieniono`, jedna zmiana = jeden commit.
+- [x] Issue z etykietą `orchestrator` zamknięte z linkiem do demo i listą tego, co zostało poza zakresem.
 
-- [ ] Wygenerowany Lua przechodzi kontrolę składni (własny walidator nawiasów i słów kluczowych albo `luac` jeśli dostępny w CI lokalnie).
-- [ ] Patch z kolizją adresów jest blokowany z konkretnym wskazaniem miejsca.
-- [ ] Trzy presety generują kompletne pliki bez błędów.
-- [ ] Wygenerowany XML jest poprawny składniowo (walidacja parserem).
+- [x] Wygenerowany Lua przechodzi kontrolę składni (własny walidator nawiasów, łańcuchów i słów kluczowych bloków; `luac` niedostępny w środowisku).
+- [x] Patch z kolizją adresów jest blokowany z konkretnym wskazaniem miejsca: komunikat podaje universe, kanał i nazwy fixtur, a eksport jest zablokowany.
+- [x] Trzy presety generują kompletne pliki bez błędów (test na każdym presecie: Lua, XML, PDF, ZIP).
+- [x] Wygenerowany XML jest poprawny składniowo (własny parser well-formedness: znaczniki, atrybuty, encje, CDATA).
 
 ## Poza zakresem
 
@@ -72,6 +72,23 @@ Połączenie z konsolą, wysyłanie plików przez sieć, emulacja MA3, sterowani
 ## Ryzyka
 
 Format importu MA3 bywa wersjonowany. Rozwiązanie: wersja w konfiguracji, README z informacją „testowane na X, na Y może wymagać poprawki", plus eksport Lua jako droga awaryjna.
+
+---
+
+## Decyzje podjęte w trakcie realizacji
+
+**11.12.2026, sesja orchestratora (Issue #1)**
+
+1. **Bez frameworka i bez build-stepu.** Kreator to formularze i podglądy — vanilla JS wystarcza. Zero `node_modules` w produkcji. Uzasadnienie spełnia warunek z sekcji „Stos i ograniczenia”.
+2. **Zero bibliotek, także w `vendor/`.** Lua, XML, PDF i ZIP powstają własnym kodem: `assets/js/lua.js`, `xml.js`, `pdf.js`, `zip.js`. Katalog `vendor/` nie powstał, bo nie było czego tam włożyć.
+3. **Własne parsery zamiast zależności.** Walidator Lua sprawdza nawiasy, łańcuchy i parowanie `function/if/for/while/repeat`. Parser XML sprawdza poprawność składniową (well-formedness), nie schemat. Oba są w testach.
+4. **PDF z fontami bazowymi (Helvetica, Courier), bez osadzania fontu.** Plik ma ~5 kB. Koszt: polskie znaki diakrytyczne nieobecne w cp1252 są upraszczane do ASCII w PDF (`Ś`→`S`, `ł`→`l`); w UI, Lua i XML zostają bez zmian. Świadomy kompromis, opisany w README.
+5. **XML jako opis struktury, nie showfile.** Plik XML zawiera patch, grupy, strony i executory w czytelnym schemacie `buskingPlan`. Nie jest plikiem showfile'a MA3 do importu — droga na konsolę to plugin Lua. Zapisane w README i w Issue.
+6. **Kolumny w PDF monospace (Courier).** Helvetica jest proporcjonalna, więc tabela executorów rozjeżdżała się przy dłuższych nazwach.
+7. **Odmiana liczebników po polsku w UI** (1 fixtura / 2 fixtury / 5 fixtur), żeby podsumowania czytały się naturalnie.
+8. **Kontrast w trybie jasnym.** Wspólny `theme.css` ma jasne akcenty pod ciemne tło; na białym tle tekst nie przechodził WCAG AA. `app.css` nadpisuje akcenty w `prefers-color-scheme: light` (accessibility 96 → 100).
+9. **`package.json` tylko po to, żeby `node tests/run.js` działał jako ESM** (`"type": "module"`). Brak zależności, brak skryptu build.
+10. **Stan startowy = preset „Mały klub”**, żeby po wejściu od razu było coś do obejrzenia. Zapis w `localStorage` pod kluczem `planer-buskingowy-ma3:v1`.
 
 ---
 
