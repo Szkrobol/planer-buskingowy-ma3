@@ -3,44 +3,103 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Planer buskingowy grandMA3</title>
-<meta name="description" content="Wpisujesz fixtury i sposób pracy, dostajesz gotowy plik Lua/XML do grandMA3 z warstwą buskingową.">
+<title>Planer buskingowy grandMA3 — generator warstwy buskingowej</title>
+<meta name="description" content="Wpisz fixtury i sposób pracy, pobierz gotowy plugin Lua, XML i ściągę PDF z warstwą buskingową do grandMA3. Walidacja patchu, presety, zero zależności.">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f14">
+<meta name="author" content="Tymoteusz Szkrobol">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
+<a class="skip-link" href="#kreator">Przejdź do kreatora</a>
 <main class="wrap">
   <header class="hero">
     <div class="brand"><span class="mark">TS</span> Szkrobol · projekt</div>
     <h1>Planer buskingowy grandMA3</h1>
-    <p class="lead">Wpisujesz fixtury i sposób pracy, dostajesz gotowy plik Lua/XML do grandMA3 z warstwą buskingową.</p>
+    <p class="lead">Wpisujesz fixtury i sposób pracy, dostajesz plugin Lua, opis XML i ściągę PDF z warstwą buskingową. Walidacja patchu po drodze.</p>
     <div class="badges">
-      <span class="badge wip">w budowie</span>
+      <span class="badge ok">działa offline</span>
       <span class="badge">bez zależności od Base44</span>
       <span class="badge">GitHub Pages</span>
       <span class="badge">MIT</span>
     </div>
   </header>
 
-  <section class="card">
-    <h2>Co tu będzie</h2>
-    <p>To jest szkielet repozytorium. Aplikacja powstaje w sesji-orchestratorze, zgodnie z briefem i kryteriami akceptacji.</p>
-    <h3>Dokumenty</h3>
-    <ul>
-      <li><a href="https://github.com/Szkrobol/planer-buskingowy-ma3/blob/main/BRIEF.md">BRIEF.md</a> — zakres, ekrany, kryteria akceptacji</li>
-      <li><a href="https://github.com/Szkrobol/planer-buskingowy-ma3/blob/main/README.md">README.md</a> — jak uruchomić i wdrożyć</li>
-      <li><a href="https://github.com/Szkrobol/planer-buskingowy-ma3/issues/1">Issue #1</a> — zadanie orchestratora</li>
-    </ul>
-    <div class="btn-row">
-      <a class="btn primary" href="https://github.com/Szkrobol/planer-buskingowy-ma3">Repozytorium</a>
-      <a class="btn" href="https://github.com/Szkrobol/planer-buskingowy-ma3/blob/main/BRIEF.md">Brief</a>
+  <section class="card toolbar" aria-label="Presety i pliki konfiguracji">
+    <div class="toolbar-group">
+      <span class="toolbar-label" id="preset-label">Presety</span>
+      <div class="chips" role="group" aria-labelledby="preset-label">
+        <button type="button" class="chip" data-preset="klub">Mały klub · 8</button>
+        <button type="button" class="chip" data-preset="koncert">Koncert · 24</button>
+        <button type="button" class="chip" data-preset="teatr">Teatr · 16</button>
+        <button type="button" class="chip" data-preset="pusty">Od zera</button>
+      </div>
+    </div>
+    <div class="toolbar-group">
+      <span class="toolbar-label">Konfiguracja</span>
+      <div class="chips">
+        <button type="button" class="chip" id="btn-import">Wczytaj JSON</button>
+        <button type="button" class="chip" id="btn-export-json">Zapisz JSON</button>
+        <button type="button" class="chip" id="btn-save-local">Zapisz w przeglądarce</button>
+      </div>
+      <input type="file" id="file-import" accept=".json,application/json" hidden>
     </div>
   </section>
 
+  <nav class="stepper" aria-label="Kroki kreatora">
+    <ol id="stepper-list">
+      <li><button type="button" data-step="1" aria-current="step">1 · Fixtury</button></li>
+      <li><button type="button" data-step="2">2 · Warstwy</button></li>
+      <li><button type="button" data-step="3">3 · Executory</button></li>
+      <li><button type="button" data-step="4">4 · Eksport</button></li>
+    </ol>
+    <div class="progress" aria-hidden="true"><span id="progress-bar" style="width:25%"></span></div>
+    <p class="summary-line" id="summary-line">—</p>
+  </nav>
+
+  <div id="kreator">
+    <section class="card step" id="krok-1" aria-labelledby="h-krok-1">
+      <h2 id="h-krok-1">Krok 1 · Fixtury i patch</h2>
+      <div id="panel-1"></div>
+    </section>
+
+    <section class="card step" id="krok-2" aria-labelledby="h-krok-2" hidden>
+      <h2 id="h-krok-2">Krok 2 · Warstwy</h2>
+      <div id="panel-2"></div>
+    </section>
+
+    <section class="card step" id="krok-3" aria-labelledby="h-krok-3" hidden>
+      <h2 id="h-krok-3">Krok 3 · Executory</h2>
+      <div id="panel-3"></div>
+    </section>
+
+    <section class="card step" id="krok-4" aria-labelledby="h-krok-4" hidden>
+      <h2 id="h-krok-4">Krok 4 · Walidacja i eksport</h2>
+      <div id="panel-4"></div>
+    </section>
+  </div>
+
+  <div class="step-nav">
+    <button type="button" class="btn" id="btn-prev">← Wstecz</button>
+    <button type="button" class="btn primary" id="btn-next">Dalej →</button>
+  </div>
+
+  <p class="sr-only" id="live" role="status" aria-live="polite"></p>
+
+  <noscript>
+    <section class="card">
+      <h2>Potrzebny JavaScript</h2>
+      <p>Planer liczy patch i generuje pliki w przeglądarce, więc bez JavaScriptu nie zadziała. Nic nie jest wysyłane na serwer.</p>
+    </section>
+  </noscript>
+
   <footer>
-    <span>Tymoteusz Szkrobol · 11.12.2026</span>
-    <span>Działa bez Base44: statyczny hosting, zero encji i backendów.</span>
+    <span>Tymoteusz Szkrobol · 2026 · MIT</span>
+    <span>Statyczna strona: żadnych encji, backendów ani zewnętrznych usług.</span>
   </footer>
 </main>
+<script type="module" src="assets/js/ui.js"></script>
 </body>
 </html>
