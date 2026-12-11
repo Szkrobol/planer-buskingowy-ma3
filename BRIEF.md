@@ -56,7 +56,7 @@ Zamienić konfigurację świateł w gotowy plik do grandMA3. Użytkownik opisuje
 - [x] README: co robi, jak uruchomić lokalnie, jak wdrożyć, link do demo, ograniczenia.
 - [x] `LICENSE` (MIT), `.gitignore`, `BRIEF.md` zaktualizowany o decyzje podjęte w trakcie.
 - [x] Testy logiki w `tests/` z runnerem bez zależności (`node tests/run.js`), wszystkie przechodzą: 46/46.
-- [x] Lighthouse (mobile) min. 90 w każdej kategorii poza PWA: performance 99, accessibility 100, best-practices 100, SEO 100. PWA nie dotyczy.
+- [x] Lighthouse (mobile) min. 90 w każdej kategorii poza PWA. Pomiar na produkcji (GitHub Pages): performance 100, accessibility 100, best-practices 100, SEO 100. PWA nie dotyczy.
 - [x] Commit po polsku: `projekt: co zmieniono`, jedna zmiana = jeden commit.
 - [x] Issue z etykietą `orchestrator` zamknięte z linkiem do demo i listą tego, co zostało poza zakresem.
 
